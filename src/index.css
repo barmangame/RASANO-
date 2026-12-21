@@ -1,0 +1,377 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: "Vazirmatn", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Telegram-inspired Daylight Palette */
+    --tg-bg: #eef3f7;
+    --tg-surface: #ffffff;
+    --tg-surface-hover: #f4f6f9;
+    --tg-border: rgba(15, 23, 42, 0.08);
+    --tg-accent: #3390ec;
+    --tg-bubble-in: #ffffff;
+    --tg-bubble-out: #eeffde;
+  }
+
+  .dark {
+    /* Telegram-inspired Night Palette */
+    --tg-bg: #0e1621;
+    --tg-surface: #17212b;
+    --tg-surface-hover: #202b36;
+    --tg-border: rgba(255, 255, 255, 0.06);
+    --tg-accent: #5288c1;
+    --tg-bubble-in: #182533;
+    --tg-bubble-out: #2b5278;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Telegram-inspired geometric chat wallpaper */
+.tg-chat-wallpaper {
+  background-color: #d6e4f0;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(51, 144, 236, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(37, 211, 102, 0.12) 0%, transparent 48%),
+    url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23229ED9' stroke-opacity='0.09' stroke-width='1.2'%3E%3Cpath d='M22 24l18-7-6 18-4-7z'/%3E%3Ccircle cx='88' cy='26' r='6'/%3E%3Cpath d='M78 86c0-5 4-9 9-9h12c5 0 9 4 9 9s-4 9-9 9H84l-6 4v-4z'/%3E%3Cpath d='M20 88l6 6 12-12'/%3E%3Crect x='54' y='52' width='12' height='12' rx='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.dark .tg-chat-wallpaper {
+  background-color: #0e1621;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(34, 158, 217, 0.08) 0%, transparent 48%),
+    radial-gradient(circle at 80% 80%, rgba(37, 211, 102, 0.05) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%236ea8d9' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M22 24l18-7-6 18-4-7z'/%3E%3Ccircle cx='88' cy='26' r='6'/%3E%3Cpath d='M78 86c0-5 4-9 9-9h12c5 0 9 4 9 9s-4 9-9 9H84l-6 4v-4z'/%3E%3Cpath d='M20 88l6 6 12-12'/%3E%3Crect x='54' y='52' width='12' height='12' rx='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Safe area support for iOS Safari standalone PWA */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Hide scrollbar utility for horizontal tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle Telegram-style scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.18);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
+
+/* Smooth GPU-composited entrance & splash animations */
+@keyframes rasano-logo-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.58) translateY(14px);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rasano-ring-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rasano-ring-spin-rev {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rasano-aurora {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes rasano-rise-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rasano-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes rasano-progress-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rasano-splash-exit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.045);
+    pointer-events: none;
+  }
+}
+
+@keyframes rasano-studio-wave {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26vh, 0) scale(0.86);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(0, -5px, 0) scale(1.04);
+  }
+  36% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 28vh, 0) scale(0.88);
+  }
+}
+
+@keyframes rasano-atlas-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.rasano-animate-logo {
+  animation: rasano-logo-pop 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rasano-animate-studio-char {
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: rasano-studio-wave 1.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rasano-animate-atlas-spotlight {
+  will-change: transform, opacity;
+  animation: rasano-atlas-reveal 0.64s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rasano-animate-ring {
+  animation: rasano-ring-spin 9s linear infinite;
+}
+
+.rasano-animate-ring-rev {
+  animation: rasano-ring-spin-rev 14s linear infinite;
+}
+
+.rasano-animate-aurora {
+  animation: rasano-aurora 3.8s ease-in-out infinite;
+}
+
+.rasano-animate-rise {
+  animation: rasano-rise-fade 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rasano-animate-shimmer {
+  animation: rasano-shimmer 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.rasano-animate-progress {
+  transform-origin: left center;
+  animation: rasano-progress-fill 1.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[dir='rtl'] .rasano-animate-progress {
+  transform-origin: right center;
+}
+
+.rasano-splash-exit {
+  animation: rasano-splash-exit 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.rasano-page-enter {
+  animation: rasano-rise-fade 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rasano-msg-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rasano-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.rasano-msg-in {
+  animation: rasano-msg-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rasano-pop-in {
+  animation: rasano-pop-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rasano-glass {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 12px 32px -12px rgba(15, 23, 42, 0.14);
+}
+
+.dark .rasano-glass {
+  background: rgba(23, 33, 43, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 38px -14px rgba(0, 0, 0, 0.52);
+}
+
+.rasano-auth-aurora {
+  background:
+    radial-gradient(620px 380px at 14% 12%, rgba(51, 144, 236, 0.16), transparent 65%),
+    radial-gradient(540px 340px at 88% 82%, rgba(37, 211, 102, 0.11), transparent 68%);
+}
+
+.dark .rasano-auth-aurora {
+  background:
+    radial-gradient(660px 400px at 14% 10%, rgba(34, 158, 217, 0.14), transparent 65%),
+    radial-gradient(560px 360px at 88% 84%, rgba(37, 211, 102, 0.08), transparent 68%);
+}
+
+/* Seasonal Shab-e Yalda Atmosphere (.yalda on html) */
+.yalda .tg-chat-wallpaper {
+  background-color: #f3e8ea;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 46%),
+    radial-gradient(circle at 82% 80%, rgba(21, 128, 61, 0.11) 0%, transparent 48%),
+    url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23be123c' stroke-opacity='0.11' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 32c5 13 18 20 31 15L34 19 18 32z'/%3E%3Ccircle cx='33' cy='35' r='1' fill='%23be123c' fill-opacity='0.15'/%3E%3Ccircle cx='38' cy='39' r='1' fill='%23be123c' fill-opacity='0.15'/%3E%3Ccircle cx='104' cy='34' r='12'/%3E%3Cpath d='M99 22l-2-5 4 3 3-4 3 4 4-3-2 5'/%3E%3Ccircle cx='107' cy='36' r='1.2'/%3E%3Ccircle cx='102' cy='39' r='1.2'/%3E%3Cpath d='M36 96v16M28 104h16M30 98l12 12M42 98l-12 12' stroke='%2315803d' stroke-opacity='0.12'/%3E%3Cpath d='M96 98l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.dark.yalda .tg-chat-wallpaper {
+  background-color: #130e17;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(225, 29, 72, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(22, 163, 74, 0.09) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23fb7185' stroke-opacity='0.07' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 32c5 13 18 20 31 15L34 19 18 32z'/%3E%3Ccircle cx='104' cy='34' r='12'/%3E%3Cpath d='M99 22l-2-5 4 3 3-4 3 4 4-3-2 5'/%3E%3Cpath d='M36 96v16M28 104h16M30 98l12 12M42 98l-12 12' stroke='%234ade80' stroke-opacity='0.06'/%3E%3Cpath d='M96 98l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.yalda .rasano-auth-aurora {
+  background:
+    radial-gradient(640px 390px at 14% 12%, rgba(225, 29, 72, 0.15), transparent 65%),
+    radial-gradient(560px 350px at 88% 82%, rgba(21, 128, 61, 0.12), transparent 68%);
+}
+
+.dark.yalda .rasano-auth-aurora {
+  background:
+    radial-gradient(660px 410px at 14% 10%, rgba(225, 29, 72, 0.16), transparent 65%),
+    radial-gradient(560px 360px at 88% 84%, rgba(22, 163, 74, 0.10), transparent 68%);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(51, 144, 236, 0.7);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

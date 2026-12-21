@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="rasanoGrad" x1="88" y1="88" x2="424" y2="424" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#229ED9" />
+      <stop offset="100%" stop-color="#25D366" />
+    </linearGradient>
+    <linearGradient id="planeGrad" x1="175" y1="180" x2="340" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E6F9F5" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#082334" />
+  <!-- WhatsApp-inspired outer speech bubble with smooth tail -->
+  <path
+    d="M256 92C164.321 92 90 163.933 90 252.667C90 285.94 100.464 316.846 118.374 342.444L96 416L173.44 395.214C197.926 406.819 226.153 413.333 256 413.333C347.679 413.333 422 341.4 422 252.667C422 163.933 347.679 92 256 92Z"
+    fill="url(#rasanoGrad)"
+  />
+  <!-- Subtle inner glass ring -->
+  <path
+    d="M256 106C172.053 106 104 171.665 104 252.667C104 284.132 114.274 313.274 131.737 337.139L134.977 341.566L121.62 385.512L168.18 373.012L172.52 375.069C196.605 386.482 225.37 399.333 256 399.333C339.947 399.333 408 333.668 408 252.667C408 171.665 339.947 106 256 106Z"
+    stroke="#FFFFFF"
+    stroke-opacity="0.22"
+    stroke-width="3"
+  />
+  <!-- Telegram-inspired crisp paper plane inside the bubble -->
+  <path
+    d="M342.5 182.2L164.8 250.7C152.7 255.6 152.8 262.4 162.6 265.4L208.2 279.6L313.8 213.0C318.8 209.9 323.4 211.6 319.6 214.9L234.0 292.1L230.9 339.1C235.5 339.1 237.5 337.0 240.1 334.5L262.2 313.0L308.1 346.9C316.6 351.6 322.7 349.2 324.8 339.1L355.0 196.8C358.1 184.4 350.3 178.8 342.5 182.2Z"
+    fill="url(#planeGrad)"
+  />
+  <path
+    d="M208.2 279.6L234.0 292.1L230.9 339.1L262.2 313.0L227.5 287.4L319.6 214.9L208.2 279.6Z"
+    fill="#0C4A6E"
+    fill-opacity="0.18"
+  />
+</svg>

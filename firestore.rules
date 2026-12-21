@@ -1,0 +1,343 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestampOrEpoch(val) {
+      return (val is timestamp && val == request.time) || (val is int && val > 0) || (val is float && val > 0);
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalTimestampOrEpoch(data, key) {
+      return !(key in data) || data[key] == null || isValidTimestampOrEpoch(data[key]);
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUser(data) {
+      return data is map &&
+        data.keys().hasAll(['uid', 'displayName', 'username']) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'username',
+          'bio',
+          'readWatermarks',
+          'twoFactorMethod',
+          'twoFactorPinHash',
+          'twoFactorHint',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.username is string && data.username.size() >= 2 && data.username.size() <= 40 &&
+        data.username.matches('^[a-zA-Z0-9_]+$') &&
+        isOptionalString(data, 'email', 254) &&
+        isOptionalString(data, 'bio', 300) &&
+        (!('readWatermarks' in data) || data.readWatermarks is map) &&
+        isOptionalString(data, 'twoFactorMethod', 32) &&
+        isOptionalString(data, 'twoFactorPinHash', 256) &&
+        isOptionalString(data, 'twoFactorHint', 140) &&
+        isOptionalTimestampOrEpoch(data, 'createdAt') &&
+        isOptionalTimestampOrEpoch(data, 'updatedAt');
+    }
+
+    function isValidVaultMessage(data, ownerUid) {
+      return data is map &&
+        data.keys().hasAll(['id', 'senderId', 'recipientId', 'body', 'sentAt']) &&
+        data.keys().hasOnly([
+          'id',
+          'senderId',
+          'recipientId',
+          'senderDisplayName',
+          'senderUsername',
+          'body',
+          'sentAt',
+          'editedAt',
+          'deleted',
+          'mimeType',
+          'groupId',
+          'groupName',
+          'groupMembers',
+          'groupAdmin',
+          'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 &&
+        data.recipientId is string && data.recipientId.size() >= 1 && data.recipientId.size() <= 128 &&
+        (data.senderId == ownerUid || data.recipientId == ownerUid || ('groupId' in data && data.groupId != null)) &&
+        isOptionalString(data, 'senderDisplayName', 120) &&
+        isOptionalString(data, 'senderUsername', 60) &&
+        data.body is string && data.body.size() <= 32768 &&
+        isValidTimestampOrEpoch(data.sentAt) &&
+        isOptionalTimestampOrEpoch(data, 'editedAt') &&
+        (!('deleted' in data) || data.deleted is bool) &&
+        isOptionalString(data, 'mimeType', 128) &&
+        isOptionalString(data, 'groupId', 128) &&
+        isOptionalString(data, 'groupName', 120) &&
+        (!('groupMembers' in data) || data.groupMembers == null || isValidStringList(data.groupMembers, 100)) &&
+        isOptionalString(data, 'groupAdmin', 128) &&
+        isOptionalTimestampOrEpoch(data, 'updatedAt');
+    }
+
+    function isValidUsernameDoc(data) {
+      return data is map &&
+        data.keys().hasAll(['ownerUid', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'updatedAt']) &&
+        data.ownerUid is string && data.ownerUid == request.auth.uid && isValidId(data.ownerUid) &&
+        isValidTimestampOrEpoch(data.updatedAt);
+    }
+
+    function isValidPublicProfile(data) {
+      return data is map &&
+        data.keys().hasAll(['uid', 'displayName', 'username']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'username', 'bio', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == request.auth.uid && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.username is string && data.username.size() >= 2 && data.username.size() <= 40 &&
+        data.username.matches('^[a-zA-Z0-9_]+$') &&
+        isOptionalString(data, 'bio', 300) &&
+        isOptionalTimestampOrEpoch(data, 'createdAt') &&
+        isOptionalTimestampOrEpoch(data, 'updatedAt');
+    }
+
+    function isValidRelayMessage(data) {
+      return data is map &&
+        data.keys().hasAll(['senderId', 'recipientId', 'body', 'sentAt']) &&
+        data.keys().hasOnly([
+          'senderId',
+          'recipientId',
+          'senderDisplayName',
+          'senderUsername',
+          'body',
+          'sentAt'
+        ]) &&
+        data.senderId is string && data.senderId == request.auth.uid && isValidId(data.senderId) &&
+        data.recipientId is string && isValidId(data.recipientId) &&
+        isOptionalString(data, 'senderDisplayName', 120) &&
+        isOptionalString(data, 'senderUsername', 60) &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 32768 &&
+        isValidTimestampOrEpoch(data.sentAt);
+    }
+
+    function isValidMediaRelayMeta(data) {
+      return data is map &&
+        data.keys().hasAll(['uploaderId', 'mimeType', 'totalSize', 'chunkCount', 'createdAt']) &&
+        data.keys().hasOnly(['uploaderId', 'mimeType', 'totalSize', 'chunkCount', 'createdAt']) &&
+        data.uploaderId is string && data.uploaderId == request.auth.uid && isValidId(data.uploaderId) &&
+        data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 128 &&
+        data.totalSize is number && data.totalSize >= 0 && data.totalSize <= 25000000 &&
+        data.chunkCount is int && data.chunkCount >= 1 && data.chunkCount <= 100 &&
+        isValidTimestampOrEpoch(data.createdAt);
+    }
+
+    function isValidMediaChunk(data) {
+      return data is map &&
+        data.keys().hasAll(['index', 'dataB64']) &&
+        data.keys().hasOnly(['index', 'dataB64']) &&
+        data.index is int && data.index >= 0 && data.index < 100 &&
+        data.dataB64 is string && data.dataB64.size() <= 500000;
+    }
+
+    function isValidCrowdLexicon(data) {
+      return data is map &&
+        data.keys().hasAll(['authorUid', 'word', 'weight', 'updatedAt']) &&
+        data.keys().hasOnly(['authorUid', 'word', 'weight', 'updatedAt']) &&
+        data.authorUid is string && data.authorUid == request.auth.uid && isValidId(data.authorUid) &&
+        data.word is string && data.word.size() >= 1 && data.word.size() <= 80 &&
+        data.weight is number && data.weight >= 0 && data.weight <= 100000 &&
+        isValidTimestampOrEpoch(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Private User PII & Read Watermarks
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidUser(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidUser(incoming()) && (
+        // Action: Profile update / username claim
+        (
+          incoming().uid == existing().uid &&
+          (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'uid',
+            'email',
+            'displayName',
+            'username',
+            'bio',
+            'readWatermarks',
+            'twoFactorMethod',
+            'twoFactorPinHash',
+            'twoFactorHint',
+            'createdAt',
+            'updatedAt'
+          ])
+        ) ||
+        // Action: Read watermark update
+        (
+          incoming().uid == existing().uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['readWatermarks', 'updatedAt'])
+        )
+      );
+      allow delete: if false;
+
+      // 2. Owner-only Vault Messages Subcollection (Web + Android archive)
+      match /vault_messages/{messageId} {
+        allow get: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidId(messageId);
+        allow list: if isSignedIn() && isOwner(userId) && isValidId(userId);
+        allow create: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidId(messageId) &&
+          isValidVaultMessage(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidId(messageId) &&
+          isValidVaultMessage(incoming(), userId) &&
+          incoming().senderId == existing().senderId &&
+          incoming().recipientId == existing().recipientId &&
+          incoming().sentAt == existing().sentAt && (
+          // Action: Edit message text
+          incoming().diff(existing()).affectedKeys().hasOnly(['body', 'editedAt', 'updatedAt']) ||
+          // Action: Soft delete tombstone
+          (
+            incoming().deleted == true &&
+            incoming().body == '' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['deleted', 'body', 'updatedAt'])
+          ) ||
+          // Action: Relay-to-vault idempotent merge sync
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'id',
+            'senderId',
+            'recipientId',
+            'senderDisplayName',
+            'senderUsername',
+            'body',
+            'sentAt',
+            'editedAt',
+            'deleted',
+            'mimeType',
+            'groupId',
+            'groupName',
+            'groupMembers',
+            'groupAdmin',
+            'updatedAt'
+          ])
+        );
+        allow delete: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidId(messageId);
+      }
+    }
+
+    // 3. Unique Username Reservations (PII-free)
+    match /usernames/{username} {
+      allow get: if isSignedIn() && isValidId(username);
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(username) && isValidUsernameDoc(incoming());
+      allow update: if isSignedIn() && isValidId(username) && isValidUsernameDoc(incoming()) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(username) && existing().ownerUid == request.auth.uid;
+    }
+
+    // 4. Public Discovery Profiles (strictly PII-free)
+    match /public_profiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && request.query.limit <= 60;
+      allow create: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidPublicProfile(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidPublicProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'uid',
+          'displayName',
+          'username',
+          'bio',
+          'createdAt',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 5. Transient Relay Messages
+    match /relay_messages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) &&
+        (existing().recipientId == request.auth.uid || existing().senderId == request.auth.uid);
+      allow list: if isSignedIn() &&
+        (existing().recipientId == request.auth.uid || existing().senderId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(messageId) && isValidRelayMessage(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(messageId) &&
+        (existing().recipientId == request.auth.uid || existing().senderId == request.auth.uid);
+    }
+
+    // 6. Chunked Media Relay & Master-Gated Chunks
+    match /media_relay/{fileId} {
+      allow get: if isSignedIn() && isValidId(fileId);
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(fileId) && isValidMediaRelayMeta(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(fileId) && existing().uploaderId == request.auth.uid;
+
+      match /chunks/{chunkIndex} {
+        allow get: if isSignedIn() && isValidId(fileId) && isValidId(chunkIndex) &&
+          exists(/databases/$(database)/documents/media_relay/$(fileId));
+        allow list: if isSignedIn() &&
+          exists(/databases/$(database)/documents/media_relay/$(fileId)) &&
+          request.query.limit <= 100;
+        allow create: if isSignedIn() && isValidId(fileId) && isValidId(chunkIndex) &&
+          isValidMediaChunk(incoming()) &&
+          get(/databases/$(database)/documents/media_relay/$(fileId)).data.uploaderId == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // 7. ATLAS AI Crowd Lexicon
+    match /crowd_lexicon/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId);
+      allow list: if isSignedIn() && existing().weight >= 0 && request.query.limit <= 120;
+      allow create: if isSignedIn() && isValidId(entryId) && isValidCrowdLexicon(incoming());
+      allow update: if isSignedIn() && isValidId(entryId) && isValidCrowdLexicon(incoming()) &&
+        existing().authorUid == request.auth.uid &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['authorUid', 'word', 'weight', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(entryId) && existing().authorUid == request.auth.uid;
+    }
+
+    // 8. Startup Connection Probe
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+  }
+}

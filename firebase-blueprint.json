@@ -1,0 +1,383 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, read watermarks, and 2FA metadata isolated per authenticated UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Private user email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User display name."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_]+$",
+          "description": "Unique handle reserved in /usernames."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Short user bio."
+        },
+        "readWatermarks": {
+          "type": "object",
+          "description": "Map of chatId to last-read epoch timestamp in milliseconds."
+        },
+        "twoFactorMethod": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Configured two-factor method."
+        },
+        "twoFactorPinHash": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Hashed local two-factor PIN."
+        },
+        "twoFactorHint": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional two-factor hint."
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Account creation timestamp."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "username"]
+    },
+    "VaultMessage": {
+      "title": "VaultMessage",
+      "description": "Private synced message stored in the owner's vault_messages subcollection (Web + Android wire format).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique message identifier."
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Sender UID."
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Recipient UID or group ID."
+        },
+        "senderDisplayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Sender display name at send time."
+        },
+        "senderUsername": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Sender username at send time."
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 32768,
+          "description": "Orvex v1 wire-encoded message body or plain text."
+        },
+        "sentAt": {
+          "type": "number",
+          "description": "Message creation timestamp."
+        },
+        "editedAt": {
+          "type": "number",
+          "description": "Timestamp of last message edit, if any."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Soft-delete tombstone flag."
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "MIME type for media/file attachments."
+        },
+        "groupId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Group chat identifier."
+        },
+        "groupName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Group chat title."
+        },
+        "groupMembers": {
+          "type": "array",
+          "description": "Bounded list of member UIDs in the group."
+        },
+        "groupAdmin": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Group creator/admin UID."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last sync/modification timestamp."
+        }
+      },
+      "required": ["body"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Atomic unique username lock mapping a handle to its owner UID.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who owns this username."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Reservation timestamp."
+        }
+      },
+      "required": ["ownerUid", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "PII-free public directory profile used for @username search and peer display.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Account UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Public display name."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_]+$",
+          "description": "Searchable handle."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Public bio."
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "username"]
+    },
+    "RelayMessage": {
+      "title": "RelayMessage",
+      "description": "Transient delivery envelope between sender and recipient(s), deleted by recipient after vaulting.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Sender UID (must match request.auth.uid)."
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Recipient UID."
+        },
+        "senderDisplayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Sender display name."
+        },
+        "senderUsername": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Sender username."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32768,
+          "description": "Wire-encoded message payload."
+        },
+        "sentAt": {
+          "type": "number",
+          "description": "Send timestamp."
+        }
+      },
+      "required": ["senderId", "recipientId", "body", "sentAt"]
+    },
+    "MediaRelayMeta": {
+      "title": "MediaRelayMeta",
+      "description": "Metadata header for chunked base64 media attachments.",
+      "type": "object",
+      "properties": {
+        "uploaderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the uploading user."
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Validated media MIME type."
+        },
+        "totalSize": {
+          "type": "number",
+          "description": "Total byte size of the uploaded file."
+        },
+        "chunkCount": {
+          "type": "number",
+          "description": "Number of chunks in the /chunks subcollection."
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Upload timestamp."
+        }
+      },
+      "required": ["uploaderId", "mimeType", "totalSize", "chunkCount", "createdAt"]
+    },
+    "MediaRelayChunk": {
+      "title": "MediaRelayChunk",
+      "description": "Individual base64 chunk belonging to a /media_relay parent document.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "number",
+          "description": "Zero-based chunk sequence index."
+        },
+        "dataB64": {
+          "type": "string",
+          "maxLength": 500000,
+          "description": "Base64 payload slice (< 500KB)."
+        }
+      },
+      "required": ["index", "dataB64"]
+    },
+    "CrowdLexiconEntry": {
+      "title": "CrowdLexiconEntry",
+      "description": "Crowd ML vocabulary contribution for on-device ATLAS AI suggestions.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Contributor UID."
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Learned phrase or word."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Confidence weight score."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": ["authorUid", "word", "weight", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-only private user profiles and read watermarks."
+    },
+    "/users/{userId}/vault_messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/VaultMessage"
+      },
+      "description": "Owner-only synced message history shared with Android."
+    },
+    "/usernames/{username}": {
+      "schema": {
+        "$ref": "#/entities/UsernameReservation"
+      },
+      "description": "Atomic unique handle reservations mapping handle to ownerUid."
+    },
+    "/public_profiles/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PublicProfile"
+      },
+      "description": "PII-free public profiles searchable by signed-in users."
+    },
+    "/relay_messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/RelayMessage"
+      },
+      "description": "Transient message relay readable by sender or recipient."
+    },
+    "/media_relay/{fileId}": {
+      "schema": {
+        "$ref": "#/entities/MediaRelayMeta"
+      },
+      "description": "Chunked media metadata headers."
+    },
+    "/media_relay/{fileId}/chunks/{chunkIndex}": {
+      "schema": {
+        "$ref": "#/entities/MediaRelayChunk"
+      },
+      "description": "Chunked base64 data slices gated by parent /media_relay/{fileId}."
+    },
+    "/crowd_lexicon/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/CrowdLexiconEntry"
+      },
+      "description": "Shared Crowd ML vocabulary entries authored per user."
+    }
+  }
+}

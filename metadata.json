@@ -1,0 +1,6 @@
+{
+  "name": "RASANO",
+  "description": "RASANO Bilingual Glassmorphism Web Messenger & Offline ATLAS AI Engine synced with Android Firebase",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
